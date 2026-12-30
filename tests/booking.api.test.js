@@ -622,4 +622,14 @@ describe('Booking API', () => {
       assert.equal(after.endTime, target.endTime);
     }
   });
+
+  it('filters rooms by minCapacity when provided', async () => {
+    const res = await api('/api/rooms?date=2027-03-15&minCapacity=10');
+    assert.equal(res.status, 200);
+    assert.equal(res.body.length, 2);
+    assert.deepEqual(
+      res.body.map((r) => r.name),
+      ['Phòng Trúc', 'Phòng Mai'],
+    );
+  });
 });

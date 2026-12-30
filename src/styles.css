@@ -91,6 +91,21 @@ body {
 
 .filter-bar {
   margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.capacity-select {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.card-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .date-field {

@@ -7,6 +7,10 @@ export default function MyBookingsView() {
   const [error, setError] = useState('');
   const [confirmTarget, setConfirmTarget] = useState(null);
   const [cancelling, setCancelling] = useState(false);
+  const [rescheduleTarget, setRescheduleTarget] = useState(null);
+  const [rescheduleForm, setRescheduleForm] = useState({startTime: '09:00', endTime: '10:00'});
+  const [rescheduling, setRescheduling] = useState(false);
+  const [rescheduleError, setRescheduleError] = useState('');
 
   const loadBookings = useCallback(async () => {
     setLoading(true);
@@ -53,6 +57,40 @@ export default function MyBookingsView() {
     }
   };
 
+  const openReschedule = (booking) => {
+    setRescheduleTarget(booking);
+    setRescheduleForm({startTime: booking.startTime, endTime: booking.endTime});
+    setRescheduleError('');
+  };
+
+  const handleConfirmReschedule = async (event) => {
+    event.preventDefault();
+    if (!rescheduleTarget) return;
+    setRescheduling(true);
+    setRescheduleError('');
+    try {
+      const response = await fetch(`/api/bookings/${rescheduleTarget.id}/reschedule`, {
+        method: 'PATCH',
+        headers: {'content-type': 'application/json'},
+        body: JSON.stringify(rescheduleForm),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Không thể đổi giờ');
+      setBookings((prev) =>
+        prev.map((item) =>
+          item.id === rescheduleTarget.id
+            ? {...item, startTime: result.startTime, endTime: result.endTime}
+            : item,
+        ),
+      );
+      setRescheduleTarget(null);
+    } catch (err) {
+      setRescheduleError(err.message);
+    } finally {
+      setRescheduling(false);
+    }
+  };
+
   return (
     <section className="page-section">
       <h1 className="page-title">Lịch của tôi</h1>
@@ -81,7 +119,14 @@ export default function MyBookingsView() {
                   {booking.seriesId && <span className="series-badge">Lặp hằng tuần</span>}
                 </div>
                 {isBooked && (
-                  <div className="card-actions">
+                  <div className="card-actions card-actions-row">
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      onClick={() => openReschedule(booking)}
+                    >
+                      Đổi giờ
+                    </button>
                     <button
                       type="button"
                       className="btn-cancel"
@@ -94,6 +139,69 @@ export default function MyBookingsView() {
               </article>
             );
           })}
+        </div>
+      )}
+
+      {rescheduleTarget && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onClick={() => !rescheduling && setRescheduleTarget(null)}
+        >
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reschedule-dialog-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 id="reschedule-dialog-title" className="modal-title">
+              Đổi giờ lịch họp
+            </h2>
+            <p className="modal-body">
+              {rescheduleTarget.title} · {rescheduleTarget.roomName} ({rescheduleTarget.date})
+            </p>
+            <form onSubmit={handleConfirmReschedule}>
+              <div className="time-row">
+                <label className="form-label">
+                  <span>Từ</span>
+                  <input
+                    className="form-control"
+                    type="time"
+                    value={rescheduleForm.startTime}
+                    onChange={(event) =>
+                      setRescheduleForm({...rescheduleForm, startTime: event.target.value})
+                    }
+                  />
+                </label>
+                <label className="form-label">
+                  <span>Đến</span>
+                  <input
+                    className="form-control"
+                    type="time"
+                    value={rescheduleForm.endTime}
+                    onChange={(event) =>
+                      setRescheduleForm({...rescheduleForm, endTime: event.target.value})
+                    }
+                  />
+                </label>
+              </div>
+              {rescheduleError && <p className="feedback error">{rescheduleError}</p>}
+              <div className="modal-actions" style={{marginTop: '16px'}}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  disabled={rescheduling}
+                  onClick={() => setRescheduleTarget(null)}
+                >
+                  Hủy
+                </button>
+                <button type="submit" className="btn-primary" disabled={rescheduling}>
+                  {rescheduling ? 'Đang lưu...' : 'Lưu giờ mới'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 
