@@ -1,0 +1,40 @@
+﻿# Command: node --test (branch: feature/reschedule-ui, commit 922f9f3)
+
+â–¶ Booking API
+  âœ” creates a single booking and reflects it in bookings and room availability (306.0808ms)
+  âœ” rejects invalid booking payloads with 400 (113.5848ms)
+  âœ” rejects overlapping bookings in the same room but allows adjacent slots and other rooms (204.6623ms)
+  âœ” handles weekly recurring bookings, validation, and partial conflicts (132.8371ms)
+  âœ” cancels a booking by status and frees the slot for re-booking (160.0805ms)
+  âœ” cancels following occurrences in a weekly series (97.9534ms)
+  âœ” returns 404 when cancelling a non-existent booking (17.6106ms)
+  âœ” (1) allows cancelling a booking that starts in the future (151.1981ms)
+  âœ” (2) rejects cancelling a booking that has already started or passed with 409 and Vietnamese message, keeping status booked (272.0792ms)
+  âœ” (3) cancelling following occurrences only cancels unstarted occurrences (208.2452ms)
+  âœ” returns 404 when rescheduling a non-existent booking (17.749ms)
+  âœ” rejects invalid time ranges when rescheduling with 400 (141.0488ms)
+  âœ” rejects rescheduling a cancelled booking with 409 and keeps original times (99.8298ms)
+  âœ” rejects rescheduling a past or ongoing booking with 409 and keeps original times (113.2715ms)
+  âœ” filters rooms by minCapacity when provided (13.9281ms)
+âœ” Booking API (3737.9732ms)
+â–¶ date helpers
+  âœ” formatDateVN converts YYYY-MM-DD to DD/MM/YYYY (6.4541ms)
+  âœ” formatDateVN handles empty or non-ISO values gracefully (6.584ms)
+  âœ” addDaysISO adds days across month and year boundaries (8.2307ms)
+  âœ” generateWeeklyDates returns weekly ISO dates for the given week count (7.5854ms)
+  âœ” isBookingNotStarted checks future date and same-day start time (1.1386ms)
+  âœ” isValidTimeRange validates HH:MM format and endTime > startTime (0.7691ms)
+  âœ” reads the current time as Vietnam time on any machine (0.766ms)
+âœ” date helpers (40.0725ms)
+â–¶ Booking API safety
+  âœ” answers 400 and stays alive on broken JSON (183.99ms)
+  âœ” rejects a title made of spaces only (46.1184ms)
+  âœ” rejects a date that does not exist (39.8696ms)
+  âœ” rejects a room that does not exist (36.455ms)
+  âœ” moves a booking to a free time (146.3705ms)
+  âœ” refuses to move a booking onto another one (119.1744ms)
+âœ” Booking API safety (2529.5998ms)
+â„¹ tests 28
+â„¹ suites 3
+â„¹ pass 28
+â„¹ fail 0

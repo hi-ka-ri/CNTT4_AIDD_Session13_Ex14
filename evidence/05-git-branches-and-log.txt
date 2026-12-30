@@ -1,0 +1,11 @@
+﻿# Command: git branch -a && git log --oneline --graph --all
+
+  feature/reschedule-ui
+* main
+
+--- Commit Graph ---
+* 25279ca docs: update review checklist to v1.1 with strict enum/boolean and payload limit checks
+| * 922f9f3 feat: add reschedule modal and room capacity filter
+|/  
+* 094e7cb docs: add shared review checklist v1.0
+* 2853e5f chore: starting point from starter-booking-app

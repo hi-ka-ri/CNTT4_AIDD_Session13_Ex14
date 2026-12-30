@@ -1,0 +1,30 @@
+﻿# Command: node verify_and_probe.mjs (live verification on feature/reschedule-ui + manual probes for missed bugs)
+
+=== VERIFYING REPORTED FINDINGS (feature/reschedule-ui) ===
+[Verify Trim] POST status: 201 | in ?owner=Nam: false | saved owner: " Nam " | saved title: "  Hop khoang trang  "
+[Verify Reschedule->Past] todayVN: 2026-12-30 | create: 201 | reschedule to 00:00-00:30: 200 { ok: true, id: 5, startTime: '00:00', endTime: '00:30' } | cancel afterwards: 409 { error: 'Không thể hủy lịch đã bắt đầu hoặc đã qua' }
+[Verify Rooms Empty Date] status: 200 | has bookedSlots key: false
+[Verify Rooms Bad Date] status: 200 | room1 bookedSlots: []
+[Verify Rooms Bad minCapacity=abc] status: 200 | body: []
+[Verify Rooms minCapacity=-5] status: 200 | count: 3
+[Verify Cancel Ongoing 409] create: 201 | cancel: 409 { error: 'Không thể hủy lịch đã bắt đầu hoặc đã qua' }
+
+=== MANUAL PROBING FOR BUGS MISSED BY CHECKLIST V1 ===
+[Probe 1 - Invalid scope "followings"] status: 200 | body: { ok: true, id: 7, status: 'cancelled', cancelledIds: [ 7 ] } | statuses: [ 'cancelled', 'booked', 'booked' ]
+[Probe 2 - skipConflicts: "false" string] status: 201 | body: {
+  ok: true,
+  createdCount: 2,
+  seriesId: '3a9716fe-494b-4ec1-b4d9-8de32068d8a2',
+  dates: [ '2030-08-01', '2030-08-15' ]
+}
+[Probe 3 - 1MB title payload] status: 201 | saved title length: 1048576
+
+=== VERIFYING CRASH FINDING (#1: roomId: true) ===
+[Verify Crash] Request threw as expected: fetch failed
+[Verify Crash] Server exit info: { code: 1, signal: null }
+[Verify Crash] Health check after: UNREACHABLE (fetch failed)
+[Verify Crash] Server stderr snippet: file:///C:/Users/nguye/.gemini/antigravity/brain/ca3c5426-881e-431b-9014-cb86ca70ba85/scratch/wt-feature/server/index.js:143
+      const clash = clashStmt.get(roomId, date, endTime, startTime);
+                              ^
+
+TypeError: Provided value cannot be bound to SQLite parameter 1.
