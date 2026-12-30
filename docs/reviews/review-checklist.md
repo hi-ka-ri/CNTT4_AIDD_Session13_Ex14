@@ -1,6 +1,6 @@
 # Bộ Review Chung Cho Dự Án Đặt Phòng Họp
 
-Phiên bản: `1.0`  
+Phiên bản: `1.1`  
 Áp dụng cho: `starter-booking-app` và các nhánh/dự án mở rộng của nhóm.  
 Yêu cầu công cụ: Chỉ dùng công cụ miễn phí có sẵn trong máy (`git`, `node >= 22.13`, `node --test`, trình duyệt / `curl`). Không bắt buộc công cụ trả phí.
 
@@ -41,6 +41,7 @@ Người dùng trong nhóm chỉ cần mở một **hội thoại mới** tại 
 - [ ] **B2. Xử lý JSON lỗi & mã trạng thái HTTP:** Gửi JSON hỏng hoặc thiếu trường trả về `400` kèm thông báo lỗi tiếng Việt; không tồn tại trả về `404`; xung đột nghiệp vụ trả về `409`; server vẫn sống sau yêu cầu lỗi.
 - [ ] **B3. Chuẩn hóa dữ liệu trước khi lưu & truy vấn:** Chuỗi đầu vào (tiêu đề, người đặt) được cắt khoảng trắng thừa nhất quán giữa frontend và backend để tránh lệch kết quả lọc/hiển thị.
 - [ ] **B4. Xử lý lỗi phía giao diện (Frontend):** Mọi lời gọi `fetch` kiểm tra `response.ok`, bắt lỗi trong `.catch`/`try-catch`, hiển thị thông báo rõ ràng cho người dùng và không làm kẹt hộp thoại/trạng thái tải.
+- [ ] **B5. Kiểm tra nghiêm ngặt enum/cờ boolean & giới hạn kích thước dữ liệu:** Tham số dạng tập giá trị cố định (enum như `scope`) và cờ boolean (như `repeatWeekly`, `skipConflicts`) phải kiểm tra đúng kiểu và đúng tập giá trị hợp lệ, trả về `400` khi sai thay vì âm thầm fallback sang giá trị mặc định hoặc ép kiểu truthy/falsy lỏng (ví dụ chuỗi `"false"` bị coi là `true`). Các endpoint đọc body phải giới hạn dung lượng request (`413` / ngắt sớm) và giới hạn độ dài hợp lý cho trường văn bản trước khi lưu CSDL.
 
 ### C. Nghiệp vụ đặt phòng, lặp tuần, hủy & đổi giờ
 - [ ] **C1. Kiểm tra trùng lịch:** Không cho đặt hoặc đổi giờ đè lên lịch `booked` khác cùng phòng và cùng ngày; cho phép khung giờ nối tiếp (`10:00` nối `10:00`) và khác phòng; khung giờ sau khi hủy phải đặt lại được.
@@ -90,3 +91,10 @@ _Ghi chú cho người kiểm (agent không điền): Phân loại gồm `đã x
 4. **Không bịa kết quả lệnh hoặc kết quả test.** Nếu không chạy được lệnh nào, phải ghi rõ `chưa chạy` kèm lý do.
 5. **Không yêu cầu công cụ trả phí** hay dịch vụ ngoài để hoàn thành review.
 6. **Không tự ý bỏ qua hoặc sửa đổi quy tắc trong `AGENTS.md`.**
+
+---
+
+## 5. Lịch sử cập nhật
+
+- **v1.1 (2026-12-30):** Bổ sung mục **B5** sau khi kiểm thử thủ công phát hiện bộ v1.0 bỏ sót lỗi chấp nhận âm thầm giá trị `scope` sai ở `PATCH /cancel`, lỗi ép kiểu truthy với chuỗi `"false"` ở cờ boolean (`repeatWeekly`, `skipConflicts`), và thiếu giới hạn kích thước request body / độ dài trường văn bản.
+- **v1.0 (2026-12-30):** Phiên bản khởi tạo gồm Phạm vi, Checklist A–D, Mẫu báo cáo và Điều không được làm.
